@@ -161,7 +161,9 @@ end
 
 -- Fall protection while hanging in the air and for the landing: the
 -- invulnerability bit is set and the fall start (+404) kept at the player, so
--- no fall damage, stumble or ragdoll. Put back as it was afterwards.
+-- no fall damage, stumble or ragdoll. Taken off afterwards only if it was
+-- off before: invulnerability someone else gave you (the trainer's God
+-- Mode, a mission) is left to them, and never switched back on here.
 local shield_was, shield_until = nil, 0
 local tick = 0
 local function shield_on(p)
@@ -170,7 +172,7 @@ local function shield_on(p)
 end
 local function shield_off(p)
   if shield_was ~= nil then
-    if p ~= 0 then set_invulnerable(p, shield_was) end
+    if p ~= 0 and not shield_was then set_invulnerable(p, false) end
     shield_was = nil
   end
   shield_until = 0
@@ -572,9 +574,11 @@ wml.hook(UPDATE, function(ctx)
 
   local p = wml.read_u32(PLAYER)
   if not in_single_player(p) then
-    if job or request then request = nil; cancel(ctx, 0, "no single-player game") end
+    if job or request then request = nil; cancel(ctx, p, "no single-player game") end
     settle = nil
-    shield_was = nil
+    -- Taken off, never just forgotten: forgetting it here (a pause screen
+    -- or a load during the landing) left a God Mode that never went away.
+    shield_off(p)
     return
   end
   flush_hud(ctx)
