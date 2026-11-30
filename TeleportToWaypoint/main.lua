@@ -62,13 +62,20 @@ local HUD_MESSAGE = 0x82367568   -- (UTF-16 text, f1 = seconds)  the script func
 
 local INVULNERABLE = 0x00100000  -- flag bit at player+216 (the trainer's God Mode)
 
+-- mod.ini says "" = none; the loader hands that over as the two quote marks,
+-- which isn't a key name and would stop the update hook at key_pressed.
+local function key_setting(name, default)
+  local v = tostring(wml.setting(name, default))
+  return v == '""' and "" or v
+end
+
 local S = {
   auto         = wml.setting("teleport_on_map_waypoint", true),
   -- Keys default to number keys: on a Mac keyboard the
   -- F-keys are brightness and volume unless Fn is held, so they are avoided.
-  key          = tostring(wml.setting("teleport_key", "8")),
+  key          = key_setting("teleport_key", "8"),
   close_map    = wml.setting("close_map", true),
-  coords_key   = tostring(wml.setting("coords_key", "9")),
+  coords_key   = key_setting("coords_key", "9"),
   hover        = wml.setting("hover_height", 220),
   hover_fallback = wml.setting("hover_fallback", false),
   timeout      = wml.setting("timeout_seconds", 12),
